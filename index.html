@@ -251,23 +251,5 @@
 
         showVideo(data.videoUrl);
       } catch (err) {
-        errorBox.textContent = "Error: " + err.message;
-        errorBox.style.display = "block";
-      } finally {
-        statusBox.style.display = "none";
-        btn.disabled = false;
-      }
-    }
-
-    function showVideo(url) {
-      const videoBox = document.getElementById("videoBox");
-      const video = document.getElementById("resultVideo");
-      const downloadLink = document.getElementById("downloadLink");
-
-      video.src = url;
-      downloadLink.href = url;
-      videoBox.style.display = "block";
-    }
-  </script>
-</body>
-</html>
+        errorBox.textContent 
+    
