@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -52,16 +51,27 @@
       padding: 16px;
       margin-bottom: 16px;
     }
-    .mode-bar {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.9rem;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+    .trial-badge {
+      background: #2b2212;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
     }
     .switch {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
       color: var(--gold-light);
       font-weight: 600;
@@ -120,7 +130,7 @@
       cursor: pointer;
     }
     .btn-primary:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
     .status-box {
@@ -155,6 +165,48 @@
       color: var(--muted);
       margin: 0;
     }
+    .upgrade-card {
+      display: none;
+      background: #211a0e;
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .upgrade-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: var(--gold-light);
+    }
+    .upgrade-card p {
+      margin: 0 0 12px;
+      font-size: 0.86rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .btn-whatsapp {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--gold);
+      color: #120f0b;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+    .btn-reset {
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -164,8 +216,8 @@
       <p>Cinematic Scene Video Generator</p>
     </header>
 
-    <div class="card mode-bar">
-      <span>Testing Mode (Bina Balance):</span>
+    <div class="card top-bar">
+      <span class="trial-badge" id="trialBadge">Free Trials: 2 / 2</span>
       <label class="switch">
         <input type="checkbox" id="demoToggle" checked />
         <span>Demo ON</span>
@@ -189,6 +241,23 @@
     <div class="card status-box" id="statusBox">⏳ Scene taiyar ho raha hai, thoda intezar karein...</div>
     <div class="error-box" id="errorBox"></div>
 
+    <div class="upgrade-card" id="upgradeCard">
+      <h3>🔒 Aapke 2 Free Trial Videos Poore Ho Gaye</h3>
+      <p>
+        Aapne app ka preview dekh liya hai. Aage aur scenes banane ke liye creator se sampark karke paid / custom access ke baare mein baat karein (koi automatic charge nahi katega).
+      </p>
+      <a
+        id="contactLink"
+        class="btn-whatsapp"
+        href="https://wa.me/8930022355?text=Namaste%2C%20mujhe%20Mahabharat%20AI%20Studio%20ke%20paid%20access%20ke%20baare%20mein%20jaankari%20chahiye."
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        💬 Creator Se Baat Karein (WhatsApp)
+      </a>
+      <button type="button" class="btn-reset" onclick="resetTrialsForTest()">Test Reset (2 Free Trials Wapas Layein)</button>
+    </div>
+
     <div class="card video-box" id="videoBox">
       <video id="resultVideo" controls autoplay loop muted playsinline></video>
       <p class="note-text" id="previewNote"></p>
@@ -196,8 +265,46 @@
   </div>
 
   <script>
+    const MAX_FREE_TRIALS = 2;
+    const STORAGE_KEY = "mahabharat_free_trials_used";
+
     let animFrameId = null;
     let activeStream = null;
+
+    function getTrialsUsed() {
+      const saved = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10);
+      return Number.isNaN(saved) ? 0 : Math.max(0, saved);
+    }
+
+    function setTrialsUsed(count) {
+      localStorage.setItem(STORAGE_KEY, String(count));
+      updateTrialUI();
+    }
+
+    function updateTrialUI() {
+      const used = getTrialsUsed();
+      const left = Math.max(0, MAX_FREE_TRIALS - used);
+      const badge = document.getElementById("trialBadge");
+      const btn = document.getElementById("generateBtn");
+      const upgradeCard = document.getElementById("upgradeCard");
+
+      badge.textContent = `Free Trials: ${left} / ${MAX_FREE_TRIALS}`;
+
+      if (left <= 0) {
+        btn.disabled = true;
+        btn.textContent = "🔒 Free Trial Khatam — Paid Access Chahiye";
+        upgradeCard.style.display = "block";
+      } else {
+        btn.disabled = false;
+        btn.textContent = `✨ Video Banayein (${left} Free Bacha)`;
+        upgradeCard.style.display = "none";
+      }
+    }
+
+    function resetTrialsForTest() {
+      setTrialsUsed(0);
+      document.getElementById("errorBox").style.display = "none";
+    }
 
     function setPrompt(text) {
       document.getElementById("promptInput").value = text;
@@ -276,7 +383,7 @@
 
         ctx.fillStyle = "#c7b897";
         ctx.font = "13px system-ui, sans-serif";
-        ctx.fillText("Live API balance add hone par real AI video yahan chalega", canvas.width / 2, 275);
+        ctx.fillText("Free trial preview — paid upgrade ke baad full access", canvas.width / 2, 275);
 
         for (const p of particles) {
           p.y -= p.speed;
@@ -302,25 +409,34 @@
         activeStream = canvas.captureStream(30);
         video.srcObject = activeStream;
         video.play().catch(() => {});
-        note.textContent = "Demo animation chal raha hai (bina kisi external link ya balance ke).";
+        note.textContent = "Free trial demo chal raha hai (bina kisi external link ya kharch ke).";
       } else {
         video.removeAttribute("srcObject");
         video.src = canvas.toDataURL("image/png");
-        note.textContent = "Demo preview ready hai.";
+        note.textContent = "Free trial preview ready hai.";
       }
 
       videoBox.style.display = "block";
     }
 
     async function generateVideo() {
+      const used = getTrialsUsed();
+      const left = Math.max(0, MAX_FREE_TRIALS - used);
+      const errorBox = document.getElementById("errorBox");
+
+      errorBox.style.display = "none";
+
+      if (left <= 0) {
+        updateTrialUI();
+        return;
+      }
+
       const prompt = document.getElementById("promptInput").value.trim();
       const isDemo = document.getElementById("demoToggle").checked;
       const btn = document.getElementById("generateBtn");
       const statusBox = document.getElementById("statusBox");
-      const errorBox = document.getElementById("errorBox");
       const videoBox = document.getElementById("videoBox");
 
-      errorBox.style.display = "none";
       videoBox.style.display = "none";
 
       if (!prompt) {
@@ -335,8 +451,8 @@
       if (isDemo) {
         setTimeout(() => {
           statusBox.style.display = "none";
-          btn.disabled = false;
           startLocalDemoVideo(prompt);
+          setTrialsUsed(getTrialsUsed() + 1);
         }, 900);
         return;
       }
@@ -370,16 +486,19 @@
         const note = document.getElementById("previewNote");
         video.srcObject = null;
         video.src = data.videoUrl;
-        note.textContent = "Live API se video generate hua hai.";
+        note.textContent = "Video generate ho gaya hai.";
         videoBox.style.display = "block";
+        setTrialsUsed(getTrialsUsed() + 1);
       } catch (err) {
         errorBox.textContent = "Error: " + (err && err.message ? err.message : "Kuch galat hua");
         errorBox.style.display = "block";
+        updateTrialUI();
       } finally {
         statusBox.style.display = "none";
-        btn.disabled = false;
       }
     }
+
+    updateTrialUI();
   </script>
 </body>
 </html>
